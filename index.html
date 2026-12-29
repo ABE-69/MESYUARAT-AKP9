@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#075E54">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Dashboard Mesyuarat WhatsApp</title>
+  <style>
+    :root {
+      --primary: #075E54;
+      --primary-light: #128C7E;
+      --accent: #25D366;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; line-height: 1.5; }
+    
+    /* Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .header-title h1 { font-size: 1.05rem; font-weight: 700; }
+    .header-title p { font-size: 0.75rem; opacity: 0.85; }
+    .timer-box {
+      background: rgba(255,255,255,0.15);
+      padding: 6px 10px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .timer-btn {
+      background: var(--accent);
+      color: #053b22;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Container & Cards */
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+    }
+    .card h2 { font-size: 1rem; color: var(--primary); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Form Controls */
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    label:first-child { margin-top: 0; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fafafa;
+      color: var(--text);
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary-light); background: #fff; }
+    textarea { resize: vertical; min-height: 75px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #053b22; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-full { width: 100%; margin-top: 10px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* List Items */
+    .item-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .item-content { flex: 1; min-width: 0; }
+    .item-title { font-weight: 600; font-size: 0.92rem; word-wrap: break-word; }
+    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* Badges */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+    }
+    .badge-hadir { background: #dcfce7; color: #166534; }
+    .badge-lewat { background: #fef3c7; color: #92400e; }
+    .badge-tidak { background: #fee2e2; color: #991b1b; }
+    .badge-cat { background: #e0f2fe; color: #075985; font-size: 0.7rem; padding: 2px 8px; cursor: default; }
+
+    .vote-btn {
+      background: #ecfdf5;
+      color: var(--primary);
+      border: 1px solid var(--primary-light);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Export Preview */
+    .preview-box {
+      background: #e5ddd5;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid #d1c7bd;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-btn span.icon { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 200;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Print / PDF Styles */
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, main, nav.bottom-nav, #toast { display: none !important; }
+      #printArea { display: block !important; padding: 20px; font-family: Georgia, serif; color: #000; }
+      #printArea h1 { font-size: 18pt; text-align: center; margin-bottom: 4px; text-transform: uppercase; }
+      #printArea h3 { font-size: 12pt; border-bottom: 1px solid #000; padding-bottom: 4px; margin-top: 16px; margin-bottom: 8px; }
+      #printArea table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10pt; }
+      #printArea th, #printArea td { border: 1px solid #444; padding: 6px; text-align: left; }
+      #printArea .meta { text-align: center; font-size: 10pt; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">
+      <h1>Mesyuarat WhatsApp</h1>
+      <p id="saveStatus">Auto-simpan aktif</p>
+    </div>
+    <div class="timer-box">
+      <span id="timerDisplay">00:00:00</span>
+      <button class="timer-btn" id="timerToggle" onclick="toggleTimer()" title="Mula/Jeda">▶</button>
+    </div>
+  </div>
+</header>
+
+<div id="toast">Disimpan</div>
+
+<main>
+  <!-- TAB 1: UTAMA -->
+  <section id="tab-utama" class="tab-panel active">
+    <div class="card">
+      <h2>Maklumat Mesyuarat</h2>
+      <label>Nama Organisasi / Kumpulan</label>
+      <input type="text" id="orgName" placeholder="Contoh: Jawatankuasa Induk" oninput="saveData()">
+
+      <label>Tajuk Mesyuarat</label>
+      <input type="text" id="meetTitle" placeholder="Contoh: Mesyuarat AJK Bil 1/2026" oninput="saveData()">
+
+      <div class="grid-2">
+        <div>
+          <label>Tarikh</label>
+          <input type="date" id="meetDate" oninput="saveData()">
+        </div>
+        <div>
+          <label>Masa Mula</label>
+          <input type="time" id="meetTime" oninput="saveData()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Pengerusi</label>
+          <input type="text" id="chairperson" placeholder="Nama Pengerusi" oninput="saveData()">
+        </div>
+        <div>
+          <label>Pencatat Minit</label>
+          <input type="text" id="secretary" placeholder="Nama Pencatat" oninput="saveData()">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveToHistory()">Simpan ke Sejarah</button>
+        <button class="btn btn-danger" onclick="newMeeting()">Mesyuarat Baru</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sejarah Mesyuarat <span id="historyCount" style="font-size:0.8rem;color:var(--muted);">0 rekod</span></h2>
+      <div id="historyList" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: KEHADIRAN -->
+  <section id="tab-kehadiran" class="tab-panel">
+    <div class="card">
+      <h2>Import dari WhatsApp</h2>
+      <label>Tampal senarai kehadiran bernombor dari grup WhatsApp:</label>
+      <textarea id="waImportText" placeholder="Contoh:&#10;1. Ahmad - Pengerusi&#10;2. Siti - Setiausaha&#10;3. Ali"></textarea>
+      <button class="btn btn-accent btn-full" onclick="importWhatsApp()">Import Senarai</button>
+    </div>
+
+    <div class="card">
+      <h2>Tambah Ahli Manual</h2>
+      <div class="grid-2">
+        <input type="text" id="attName" placeholder="Nama Ahli">
+        <input type="text" id="attRole" placeholder="Jawatan (pilihan)">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="addAttendee()">+ Tambah Kehadiran</button>
+    </div>
+
+    <div class="card">
+      <h2>Senarai Kehadiran <span id="attSummary" style="font-size:0.78rem;color:var(--muted);"></span></h2>
+      <p style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">Tekan lencana status untuk tukar (Hadir / Lewat / Tidak Hadir).</p>
+      <div id="attendeeList" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MINIT & TINDAKAN -->
+  <section id="tab-minit" class="tab-panel">
+    <div class="card">
+      <h2>Tambah Agenda / Minit</h2>
+      <label>Tajuk Agenda</label>
+      <input type="text" id="minTitle" placeholder="Contoh: Ucapan Pengerusi / Laporan Kewangan">
+      <label>Catatan Perbincangan</label>
+      <textarea id="minNotes" placeholder="Ringkasan perbincangan..."></textarea>
+      <label>Keputusan / Ketetapan</label>
+      <input type="text" id="minDecision" placeholder="Contoh: Dipersetujui sebulat suara">
+      <button class="btn btn-primary btn-full" onclick="addMinute()">+ Simpan Minit</button>
+      <div id="minuteList" class="item-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Tindakan Susulan (Action Items)</h2>
+      <label>Tugasan / Tindakan</label>
+      <input type="text" id="actTask" placeholder="Contoh: Sediakan bajet program">
+      <div class="grid-2">
+        <div>
+          <label>PIC (Bertanggungjawab)</label>
+          <input type="text" id="actPic" list="picOptions" placeholder="Pilih / Taip nama">
+          <datalist id="picOptions"></datalist>
+        </div>
+        <div>
+          <label>Tarikh Akhir</label>
+          <input type="date" id="actDue">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="addAction()">+ Tambah Tindakan</button>
+      <div id="actionList" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: IDEA & CADANGAN -->
+  <section id="tab-idea" class="tab-panel">
+    <div class="card">
+      <h2>Catat Idea / Cadangan</h2>
+      <div class="grid-2">
+        <div>
+          <label>Kategori</label>
+          <select id="ideaCat">
+            <option value="Program">Program</option>
+            <option value="Kewangan">Kewangan</option>
+            <option value="Operasi">Operasi</option>
+            <option value="Kebajikan">Kebajikan</option>
+            <option value="Lain-lain">Lain-lain</option>
+          </select>
+        </div>
+        <div>
+          <label>Pencadang</label>
+          <input type="text" id="ideaAuthor" list="picOptions" placeholder="Nama pencadang">
+        </div>
+      </div>
+      <label>Butiran Idea / Cadangan</label>
+      <textarea id="ideaText" placeholder="Tulis cadangan ahli di sini..."></textarea>
+      <button class="btn btn-primary btn-full" onclick="addIdea()">+ Tambah Idea</button>
+    </div>
+
+    <div class="card">
+      <h2>Senarai Idea & Undian (+1)</h2>
+      <div id="ideaList" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: EKSPORT -->
+  <section id="tab-eksport" class="tab-panel">
+    <div class="card">
+      <h2>Pratonton Format WhatsApp</h2>
+      <div id="waPreview" class="preview-box"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" style="flex:1" onclick="copyWhatsApp()">Salin Teks</button>
+        <button class="btn btn-accent" style="flex:1" onclick="shareWhatsApp()">Kongsi WhatsApp</button>
+      </div>
+      <button class="btn btn-outline btn-full" onclick="printPDF()">Cetak / Simpan PDF Rasmi</button>
+    </div>
+  </section>
+</main>
+
+<!-- PRINT AREA -->
+<div id="printArea"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('utama', this)"><span class="icon">🏠</span>Utama</button>
+  <button class="nav-btn" onclick="switchTab('kehadiran', this)"><span class="icon">👥</span>Hadir</button>
+  <button class="nav-btn" onclick="switchTab('minit', this)"><span class="icon">📝</span>Minit</button>
+  <button class="nav-btn" onclick="switchTab('idea', this)"><span class="icon">💡</span>Idea</button>
+  <button class="nav-btn" onclick="switchTab('eksport', this)"><span class="icon">📤</span>Eksport</button>
+</nav>
+
+<script>
+  const STORAGE_KEY = 'wa_meeting_current_v1';
+  const HISTORY_KEY = 'wa_meeting_history_v1';
+
+  let state = {
+    orgName: '',
+    meetTitle: '',
+    meetDate: new Date().toISOString().split('T')[0],
+    meetTime: new Date().toTimeString().slice(0,5),
+    chairperson: '',
+    secretary: '',
+    attendees: [],
+    minutes: [],
+    actions: [],
+    ideas: []
+  };
+
+  let timerSec = 0, timerInterval = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+    if (name === 'eksport') renderExport();
+    window.scrollTo(0, 0);
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById('timerToggle');
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = '▶';
+    } else {
+      timerInterval = setInterval(() => {
+        timerSec++;
+        const h = String(Math.floor(timerSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, '0');
+        const s = String(timerSec % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${h}:${m}:${s}`;
+      }, 1000);
+      btn.textContent = '⏸';
+    }
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { state = Object.assign(state, JSON.parse(saved)); } catch(e) {}
+    }
+    document.getElementById('orgName').value = state.orgName || '';
+    document.getElementById('meetTitle').value = state.meetTitle || '';
+    document.getElementById('meetDate').value = state.meetDate || '';
+    document.getElementById('meetTime').value = state.meetTime || '';
+    document.getElementById('chairperson').value = state.chairperson || '';
+    document.getElementById('secretary').value = state.secretary || '';
+    renderAll();
+  }
+
+  function saveData() {
+    state.orgName = document.getElementById('orgName').value.trim();
+    state.meetTitle = document.getElementById('meetTitle').value.trim();
+    state.meetDate = document.getElementById('meetDate').value;
+    state.meetTime = document.getElementById('meetTime').value;
+    state.chairperson = document.getElementById('chairperson').value.trim();
+    state.secretary = document.getElementById('secretary').value.trim();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    document.getElementById('saveStatus').textContent = 'Disimpan ' + new Date().toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  function renderAll() {
+    renderAttendees();
+    renderMinutes();
+    renderActions();
+    renderIdeas();
+    renderHistory();
+    updatePicOptions();
+  }
+
+  function updatePicOptions() {
+    const dl = document.getElementById('picOptions');
+    dl.innerHTML = state.attendees.map(a => `<option value="${escapeHtml(a.name)}">`).join('');
+  }
+
+  function escapeHtml(str) {
+    return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // KEHADIRAN
+  function importWhatsApp() {
+    const raw = document.getElementById('waImportText').value.trim();
+    if (!raw) return showToast('Tampal senarai terlebih dahulu');
+    const lines = raw.split('\n');
+    let added = 0;
+    lines.forEach(line => {
+      let clean = line.replace(/^[\d\.\)\-\*\•\s]+/, '').trim();
+      if (!clean) return;
+      let parts = clean.split(/\s*[-–—|\/]\s*/);
+      let name = parts[0].trim();
+      let role = parts[1] ? parts[1].trim() : '';
+      if (name && !state.attendees.some(a => a.name.toLowerCase() === name.toLowerCase())) {
+        state.attendees.push({ id: Date.now() + Math.random(), name, role, status: 'Hadir' });
+        added++;
+      }
+    });
+    document.getElementById('waImportText').value = '';
+    saveData(); renderAttendees(); updatePicOptions();
+    showToast(`${added} ahli berjaya diimport`);
+  }
+
+  function addAttendee() {
+    const name = document.getElementById('attName').value.trim();
+    const role = document.getElementById('attRole').value.trim();
+    if (!name) return showToast('Masukkan nama ahli');
+    state.attendees.push({ id: Date.now(), name, role, status: 'Hadir' });
+    document.getElementById('attName').value = '';
+    document.getElementById('attRole').value = '';
+    saveData(); renderAttendees(); updatePicOptions();
+  }
+
+  function toggleStatus(id) {
+    const order = ['Hadir', 'Lewat', 'Tidak Hadir'];
+    const a = state.attendees.find(x => x.id === id);
+    if (a) {
+      a.status = order[(order.indexOf(a.status) + 1) % order.length];
+      saveData(); renderAttendees();
+    }
+  }
+
+  function deleteItem(arrName, id) {
+    state[arrName] = state[arrName].filter(x => x.id !== id);
+    saveData(); renderAll();
+  }
+
+  function renderAttendees() {
+    const el = document.getElementById('attendeeList');
+    const hadir = state.attendees.filter(a => a.status === 'Hadir').length;
+    const lewat = state.attendees.filter(a => a.status === 'Lewat').length;
+    document.getElementById('attSummary').textContent = `Hadir: ${hadir} | Lewat: ${lewat} | Jumlah: ${state.attendees.length}`;
+    if (!state.attendees.length) { el.innerHTML = '<p class="item-sub">Tiada rekod kehadiran lagi.</p>'; return; }
+    el.innerHTML = state.attendees.map(a => {
+      const cls = a.status === 'Hadir' ? 'badge-hadir' : (a.status === 'Lewat' ? 'badge-lewat' : 'badge-tidak');
+      return `<div class="item-row">
+        <div class="item-content">
+          <div class="item-title">${escapeHtml(a.name)}</div>
+          ${a.role ? `<div class="item-sub">${escapeHtml(a.role)}</div>` : ''}
+        </div>
+        <button class="badge ${cls}" onclick="toggleStatus(${a.id})">${a.status}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteItem('attendees', ${a.id})">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  // MINIT
+  function addMinute() {
+    const title = document.getElementById('minTitle').value.trim();
+    const notes = document.getElementById('minNotes').value.trim();
+    const decision = document.getElementById('minDecision').value.trim();
+    if (!title) return showToast('Masukkan tajuk agenda');
+    state.minutes.push({ id: Date.now(), title, notes, decision });
+    document.getElementById('minTitle').value = '';
+    document.getElementById('minNotes').value = '';
+    document.getElementById('minDecision').value = '';
+    saveData(); renderMinutes();
+    showToast('Minit ditambah');
+  }
+
+  function renderMinutes() {
+    const el = document.getElementById('minuteList');
+    if (!state.minutes.length) { el.innerHTML = '<p class="item-sub">Belum ada minit dicatat.</p>'; return; }
+    el.innerHTML = state.minutes.map((m, i) => `
+      <div class="item-row" style="align-items:flex-start;">
+        <div class="item-content">
+          <div class="item-title">${i+1}. ${escapeHtml(m.title)}</div>
+          ${m.notes ? `<div class="item-sub">${escapeHtml(m.notes)}</div>` : ''}
+          ${m.decision ? `<div class="item-sub" style="color:var(--primary);font-weight:600;">Keputusan: ${escapeHtml(m.decision)}</div>` : ''}
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteItem('minutes', ${m.id})">✕</button>
+      </div>`).join('');
+  }
+
+  // TINDAKAN
+  function addAction() {
+    const task = document.getElementById('actTask').value.trim();
+    const pic = document.getElementById('actPic').value.trim();
+    const due = document.getElementById('actDue').value;
+    if (!task) return showToast('Masukkan tugasan');
+    state.actions.push({ id: Date.now(), task, pic: pic || 'Semua', due });
+    document.getElementById('actTask').value = '';
+    document.getElementById('actPic').value = '';
+    document.getElementById('actDue').value = '';
+    saveData(); renderActions();
+    showToast('Tindakan ditambah');
+  }
+
+  function renderActions() {
+    const el = document.getElementById('actionList');
+    if (!state.actions.length) { el.innerHTML = '<p class="item-sub">Tiada tindakan susulan.</p>'; return; }
+    el.innerHTML = state.actions.map(a => `
+      <div class="item-row">
+        <div class="item-content">
+          <div class="item-title">${escapeHtml(a.task)}</div>
+          <div class="item-sub">PIC: ${escapeHtml(a.pic)} ${a.due ? '| Tarikh Akhir: ' + a.due : ''}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteItem('actions', ${a.id})">✕</button>
+      </div>`).join('');
+  }
+
+  // IDEA
+  function addIdea() {
+    const cat = document.getElementById('ideaCat').value;
+    const author = document.getElementById('ideaAuthor').value.trim();
+    const text = document.getElementById('ideaText').value.trim();
+    if (!text) return showToast('Tulis butiran idea');
+    state.ideas.push({ id: Date.now(), cat, author: author || 'Ahli', text, votes: 1 });
+    document.getElementById('ideaAuthor').value = '';
+    document.getElementById('ideaText').value = '';
+    saveData(); renderIdeas();
+    showToast('Idea dicatat');
+  }
+
+  function voteIdea(id) {
+    const idea = state.ideas.find(x => x.id === id);
+    if (idea) { idea.votes++; saveData(); renderIdeas(); }
+  }
+
+  function renderIdeas() {
+    const el = document.getElementById('ideaList');
+    if (!state.ideas.length) { el.innerHTML = '<p class="item-sub">Belum ada idea atau cadangan.</p>'; return; }
+    const sorted = [...state.ideas].sort((a,b) => b.votes - a.votes);
+    el.innerHTML = sorted.map(i => `
+      <div class="item-row">
+        <div class="item-content">
+          <span class="badge badge-cat">${escapeHtml(i.cat)}</span>
+          <div class="item-title" style="margin-top:4px;">${escapeHtml(i.text)}</div>
+          <div class="item-sub">Oleh: ${escapeHtml(i.author)}</div>
+        </div>
+        <button class="vote-btn" onclick="voteIdea(${i.id})">+1 (${i.votes})</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteItem('ideas', ${i.id})">✕</button>
+      </div>`).join('');
+  }
+
+  // SEJARAH
+  function saveToHistory() {
+    if (!state.meetTitle) return showToast('Isi Tajuk Mesyuarat dahulu');
+    const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    hist.unshift({ savedAt: new Date().toLocaleString('ms-MY'), data: JSON.parse(JSON.stringify(state)) });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(hist.slice(0, 20)));
+    renderHistory();
+    showToast('Disimpan ke Sejarah');
+  }
+
+  function loadHistory(idx) {
+    const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if (hist[idx]) {
+      state = JSON.parse(JSON.stringify(hist[idx].data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      loadData();
+      showToast('Rekod sejarah dimuatkan');
+    }
+  }
+
+  function deleteHistory(idx) {
+    const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    hist.splice(idx, 1);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    document.getElementById('historyCount').textContent = `${hist.length} rekod`;
+    const el = document.getElementById('historyList');
+    if (!hist.length) { el.innerHTML = '<p class="item-sub">Tiada sejarah disimpan.</p>'; return; }
+    el.innerHTML = hist.map((h, idx) => `
+      <div class="item-row">
+        <div class="item-content" onclick="loadHistory(${idx})" style="cursor:pointer;">
+          <div class="item-title">${escapeHtml(h.data.meetTitle || 'Tanpa Tajuk')}</div>
+          <div class="item-sub">${escapeHtml(h.data.meetDate)} • Disimpan: ${h.savedAt}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteHistory(${idx})">✕</button>
+      </div>`).join('');
+  }
+
+  function newMeeting() {
+    if (!confirm('Mula mesyuarat baru? Pastikan anda telah menyimpan rekod semasa ke Sejarah jika perlu.')) return;
+    state = {
+      orgName: state.orgName,
+      meetTitle: '',
+      meetDate: new Date().toISOString().split('T')[0],
+      meetTime: new Date().toTimeString().slice(0,5),
+      chairperson: '',
+      secretary: '',
+      attendees: [],
+      minutes: [],
+      actions: [],
+      ideas: []
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    loadData();
+    showToast('Mesyuarat baru dimulakan');
+  }
+
+  // EKSPORT WHATSAPP & PDF
+  function buildWhatsAppText() {
+    let txt = `*MINIT MESYUARAT*\n`;
+    if (state.orgName) txt += `*${state.orgName.toUpperCase()}*\n`;
+    txt += `━━━━━━━━━━━━━━━━━━\n`;
+    txt += `📌 *Tajuk:* ${state.meetTitle || '-'}\n`;
+    txt += `📅 *Tarikh:* ${state.meetDate || '-'} | ⏰ *Masa:* ${state.meetTime || '-'}\n`;
+    if (state.chairperson) txt += `👤 *Pengerusi:* ${state.chairperson}\n`;
+    if (state.secretary) txt += `✍️ *Pencatat:* ${state.secretary}\n\n`;
+
+    if (state.attendees.length) {
+      const hadir = state.attendees.filter(a => a.status !== 'Tidak Hadir');
+      txt += `*KEHADIRAN (${hadir.length}/${state.attendees.length}):*\n`;
+      state.attendees.forEach((a, i) => {
+        const icon = a.status === 'Hadir' ? '✅' : (a.status === 'Lewat' ? '🕒' : '❌');
+        txt += `${i+1}. ${a.name}${a.role ? ' ('+a.role+')' : ''} ${icon}\n`;
+      });
+      txt += `\n`;
+    }
+
+    if (state.minutes.length) {
+      txt += `*PERBINCANGAN & KEPUTUSAN:*\n`;
+      state.minutes.forEach((m, i) => {
+        txt += `${i+1}. *${m.title}*\n`;
+        if (m.notes) txt += `   _${m.notes}_\n`;
+        if (m.decision) txt += `   👉 *Keputusan:* ${m.decision}\n`;
+      });
+      txt += `\n`;
+    }
+
+    if (state.actions.length) {
+      txt += `*TINDAKAN SUSULAN:*\n`;
+      state.actions.forEach((a, i) => {
+        txt += `▫️ ${a.task} — *PIC:* ${a.pic}${a.due ? ' (Sebelum: '+a.due+')' : ''}\n`;
+      });
+      txt += `\n`;
+    }
+
+    if (state.ideas.length) {
+      txt += `*IDEA & CADANGAN:*\n`;
+      const sorted = [...state.ideas].sort((a,b) => b.votes - a.votes);
+      sorted.forEach((id, i) => {
+        txt += `${i+1}. [${id.cat}] ${id.text} _(${id.author})_ — 👍 ${id.votes}\n`;
+      });
+    }
+    return txt.trim();
+  }
+
+  function renderExport() {
+    document.getElementById('waPreview').textContent = buildWhatsAppText();
+  }
+
+  function copyWhatsApp() {
+    const txt = buildWhatsAppText();
+    navigator.clipboard.writeText(txt).then(() => showToast('Teks WhatsApp disalin!'))
+      .catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('Teks WhatsApp disalin!');
+      });
+  }
+
+  function shareWhatsApp() {
+    const txt = encodeURIComponent(buildWhatsAppText());
+    window.open(`https://wa.me/?text=${txt}`, '_blank');
+  }
+
+  function printPDF() {
+    const area = document.getElementById('printArea');
+    area.innerHTML = `
+      <h1>${escapeHtml(state.orgName || 'MINIT MESYUARAT')}</h1>
+      <div class="meta">
+        <strong>${escapeHtml(state.meetTitle || 'Mesyuarat Dalam Talian')}</strong><br>
+        Tarikh: ${escapeHtml(state.meetDate)} | Masa: ${escapeHtml(state.meetTime)}<br>
+        Pengerusi: ${escapeHtml(state.chairperson || '-')} | Pencatat: ${escapeHtml(state.secretary || '-')}
+      </div>
+      <h3>1. Senarai Kehadiran</h3>
+      <table>
+        <tr><th>Bil</th><th>Nama</th><th>Jawatan</th><th>Status</th></tr>
+        ${state.attendees.map((a,i) => `<tr><td>${i+1}</td><td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.role||'-')}</td><td>${escapeHtml(a.status)}</td></tr>`).join('') || '<tr><td colspan="4">Tiada rekod</td></tr>'}
+      </table>
+      <h3>2. Perbincangan & Keputusan</h3>
+      ${state.minutes.map((m,i) => `<p><strong>${i+1}. ${escapeHtml(m.title)}</strong><br>${escapeHtml(m.notes)}<br><em>Keputusan: ${escapeHtml(m.decision||'-')}</em></p>`).join('') || '<p>Tiada catatan.</p>'}
+      <h3>3. Tindakan Susulan</h3>
+      <table>
+        <tr><th>Tugasan</th><th>PIC</th><th>Tarikh Akhir</th></tr>
+        ${state.actions.map(a => `<tr><td>${escapeHtml(a.task)}</td><td>${escapeHtml(a.pic)}</td><td>${escapeHtml(a.due||'-')}</td></tr>`).join('') || '<tr><td colspan="3">Tiada tindakan</td></tr>'}
+      </table>
+      <h3>4. Idea & Cadangan</h3>
+      <table>
+        <tr><th>Kategori</th><th>Cadangan</th><th>Pencadang</th><th>Undian</th></tr>
+        ${state.ideas.map(i => `<tr><td>${escapeHtml(i.cat)}</td><td>${escapeHtml(i.text)}</td><td>${escapeHtml(i.author)}</td><td>${i.votes}</td></tr>`).join('') || '<tr><td colspan="4">Tiada idea</td></tr>'}
+      </table>
+    `;
+    window.print();
+  }
+
+  loadData();
+</script>
+</body>
+</html>
